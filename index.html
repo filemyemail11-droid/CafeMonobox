@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung Digital - Rasa Bintang Lima</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-orange-600">Warung<span class="text-gray-800">Digital</span></h1>
+            <div class="relative">
+                <button onclick="toggleCart()" class="text-gray-700 hover:text-orange-600 transition">
+                    <i class="fas fa-shopping-cart text-2xl"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-orange-500 py-16 text-center text-white">
+        <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Lapar? Pesan Sekarang!</h2>
+        <p class="text-lg opacity-90">Makanan dan Minuman sampai kurang dari 30 menit.</p>
+    </header>
+
+    <main class="container mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-3 gap-10">
+        
+        <section class="lg:col-span-2">
+            <h3 class="text-2xl font-bold mb-6 border-b-2 border-orange-200 pb-2">Menu Spesial</h3>
+            <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </section>
+
+        <aside class="bg-white p-6 rounded-xl shadow-lg h-fit sticky top-24">
+            <h3 class="text-xl font-bold mb-4 flex items-center">
+                <i class="fas fa-receipt mr-2 text-orange-500"></i> Pesanan Kamu
+            </h3>
+            <div id="cart-items" class="space-y-4 mb-6 max-h-80 overflow-y-auto">
+                <p class="text-gray-400 text-center italic">Keranjang masih kosong...</p>
+            </div>
+            <div class="border-t pt-4">
+                <div class="flex justify-between font-bold text-lg mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total" class="text-orange-600">Rp 0</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition shadow-md">
+                    Pesan via WhatsApp
+                </button>
+            </div>
+        </aside>
+
+    </main>
+
+    <script>
+        // DATA MENU
+        const products = [
+            { id: 1, name: "Nasi Goreng Ayam", price: 20000, img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&q=80" },
+            { id: 2, name: "Nasi Goreng Udang", price: 25000, img: "https://images.unsplash.com/photo-1680674774705-90b4904b3a7f?q=80&w=400&auto=format&fit=crop" },
+            { id: 3, name: "Ayam Bakar Madu", price: 35000, img: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=400&q=80" },
+            { id: 4, name: "Sate Maranggi", price: 45000, img: "https://images.unsplash.com/photo-1696385793103-71f51f6fd3b7?q=80&w=400&auto=format&fit=crop" },
+            { id: 5, name: "Ayam Lalapan", price: 25000, img: "https://images.unsplash.com/photo-1732185269471-b62b52ca46f9?q=80&w=400&auto=format&fit=crop" },
+            { id: 6, name: "Es Teh Manis", price: 5000, img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80" },
+            { id: 7, name: "Capucino", price: 25000, img: "https://plus.unsplash.com/premium_photo-1669374537636-518629de3b85?q=80&w=400&auto=format&fit=crop" },
+            { id: 8, name: "Matcha Latte", price: 25000, img: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?q=80&w=400&auto=format&fit=crop" },
+            { id: 9, name: "Caramel Macchiato", price: 23000, img: "https://images.unsplash.com/photo-1570517130750-10c67ffdde09?q=80&w=400&auto=format&fit=crop" },
+            { id: 9, name: "americANO", price: 15000, img: "https://images.unsplash.com/photo-1669872484166-e11b9638b50e?q=80&w=1480&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D auto=format&fit=crop" }
+        ];
+
+        let cart = [];
+
+        // RENDER MENU KE HALAMAN
+        const menuContainer = document.getElementById('menu-container');
+        products.forEach(product => {
+            menuContainer.innerHTML += `
+                <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100">
+                    <img src="${product.img}" class="h-48 w-full object-cover" alt="${product.name}">
+                    <div class="p-4">
+                        <h4 class="text-xl font-bold text-gray-800">${product.name}</h4>
+                        <p class="text-orange-600 font-bold text-lg mt-1">Rp ${product.price.toLocaleString('id-ID')}</p>
+                        <button onclick="addToCart(${product.id})" class="mt-4 w-full bg-orange-500 text-white py-2 rounded-lg hover:bg-orange-600 transition font-semibold">
+                            Tambah ke Keranjang
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        // TAMBAH KE KERANJANG
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const itemInCart = cart.find(item => item.id === productId);
+
+            if (itemInCart) {
+                itemInCart.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            updateCart();
+        }
+
+    // UPDATE KERANJANG
+    function updateCart() {
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartCount = document.getElementById('cart-count');
+        const cartTotal = document.getElementById('cart-total');
+        
+        cartItemsContainer.innerHTML = '';
+        let total = 0;
+        let count = 0;
+
+        cart.forEach(item => {
+            total += item.price * item.quantity;
+            count += item.quantity;
+            cartItemsContainer.innerHTML += `
+                <div class="flex justify-between items-center bg-gray-50 p-2 rounded">
+                    <div>
+                        <p class="font-bold text-sm text-gray-800">${item.name}</p>
+                        <p class="text-xs text-gray-500">${item.quantity} x Rp ${item.price.toLocaleString('id-ID')}</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="decreaseQuantity(${item.id})" class="px-2 bg-gray-200 rounded hover:bg-gray-300">-</button>
+                        <button onclick="increaseQuantity(${item.id})" class="px-2 bg-gray-200 rounded hover:bg-gray-300">+</button>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 text-sm">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        if (cart.length === 0) {
+            cartItemsContainer.innerHTML = '<p class="text-gray-400 text-center italic">Keranjang masih kosong...</p>';
+        }
+
+        cartCount.innerText = count;
+        cartTotal.innerText = 'Rp ' + total.toLocaleString('id-ID');
+    }
+
+    // FUNGSI TAMBAH JUMLAH
+    function increaseQuantity(id) {
+        const item = cart.find(i => i.id === id);
+        if (item) {
+            item.quantity++;
+            updateCart();
+        }
+    }
+
+    // FUNGSI KURANG JUMLAH
+    function decreaseQuantity(id) {
+        const item = cart.find(i => i.id === id);
+        if (item && item.quantity > 1) {
+            item.quantity--;
+        } else {
+            cart = cart.filter(i => i.id !== id);
+        }
+        updateCart();
+    }
+
+    // HAPUS ITEM
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        updateCart();
+    }
+
+    // CHECKOUT VIA WHATSAPP
+    function checkout() {
+        if (cart.length === 0) return alert("Keranjang kamu masih kosong!");
+        
+        let message = "Halo Warung Digital, saya mau pesan:\n\n";
+        cart.forEach(item => {
+            message += `- ${item.name} (${item.quantity}x)\n`;
+        });
+        message += `\n*Total: ${document.getElementById('cart-total').innerText}*`;
+        
+        const encodedMessage = encodeURIComponent(message);
+        window.open(`https://wa.me/6283133005055?text=${encodedMessage}`, '_blank');
+    }
+</script>
+</body>
+</html> 
